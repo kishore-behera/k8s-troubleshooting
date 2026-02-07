@@ -14,53 +14,159 @@ Welcome to the Kubernetes Troubleshooting Guide! This repository contains practi
 
 ```mermaid
 mindmap
-  root((Kubernetes Real-Time<br/>Challenges & Troubleshooting))
-    Resource Management
-      Resource Sharing
-        Namespaces for team isolation
-        Resource Quotas for namespace limits
-        Resource Limits for pod-level restrictions
-        Blast Radius reduction
-      Performance Benchmarking
-        Determining CPU/RAM requirements
-        Scaling cluster based on data
-    Common Pod Errors
-      OOMKilled (Out of Memory)
-        Memory leaks in applications
-        Thread and Heap dump analysis
-        Java tools jstack kill -3
-        Developer root cause analysis
-      ImagePullBackOff
-        Invalid or non-existent image names
-        Private registry access issues
-        ImagePullSecrets Docker/ECR/ACR
-        Incremental back-off delay
-      CrashLoopBackOff
-        Wrong CMD or entrypoint arguments
-        Liveness/Readiness probe failures
-        Configuration mistakes
-    Scheduling & Node Placement
-      Node Selector
-        Hard match using labels
-        Hardware specific scheduling ARM vs AMD
-      Node Affinity
-        Required Hard restriction
-        Preferred Soft flexibility
-      Taints and Tolerations
-        Taints Restrict nodes NoSchedule NoExecute
-        Tolerations Pod exceptions to taints
-        Use case Master node isolation
-    Cluster Operations
-      Upgrades
-        Detailed manual and backup steps
-        Release notes review
-        Draining and Cordoning nodes
-        Control plane vs Data plane sequence
-    Storage & StatefulSets
-      Cloud migration storage class issues
-      Persistent Volume Claims PVC
-      CSI Drivers for external storage NetApp
-      Sequential pod startup in StatefulSets
+  root((🎯 Kubernetes<br/>Troubleshooting))
+    🔧 Resource Management
+      Isolation Strategy
+        Namespaces
+          Team separation
+          Multi-tenancy
+        Resource Quotas
+          Namespace-level limits
+          CPU/Memory caps
+        Resource Limits
+          Pod-level restrictions
+          Container limits
+        Blast Radius
+          Failure isolation
+          Security boundaries
+      📊 Performance
+        Benchmarking
+          Load testing
+          Baseline metrics
+        Capacity Planning
+          CPU requirements
+          RAM requirements
+          Auto-scaling triggers
+    
+    ⚠️ Common Pod Errors
+      💥 OOMKilled
+        Memory Issues
+          Application leaks
+          Insufficient limits
+        Analysis Tools
+          Heap dumps
+          Thread dumps
+          jstack, jmap
+          kill -3 pid
+        Resolution
+          Increase limits
+          Fix memory leaks
+          Developer analysis
+      
+      🖼️ ImagePullBackOff
+        Root Causes
+          Invalid image name
+          Missing image tag
+          Wrong registry
+        Private Registry
+          ImagePullSecrets
+          Docker Hub auth
+          ECR/ACR credentials
+        Retry Behavior
+          Exponential backoff
+          Incremental delays
+      
+      🔄 CrashLoopBackOff
+        Configuration
+          Wrong CMD/entrypoint
+          Missing arguments
+          Invalid config files
+        Health Probes
+          Liveness failures
+          Readiness failures
+          Startup probe timeout
+        App Issues
+          Runtime errors
+          Dependency failures
+    
+    📍 Scheduling & Placement
+      🏷️ Node Selector
+        Label Matching
+          Hard requirement
+          Simple key-value
+        Use Cases
+          Hardware specific
+          GPU nodes
+          ARM vs AMD
+      
+      🧲 Node Affinity
+        Required Rules
+          Hard constraint
+          Must match
+        Preferred Rules
+          Soft constraint
+          Best effort
+        Operators
+          In, NotIn, Exists
+      
+      🚫 Taints & Tolerations
+        Taints
+          NoSchedule
+          PreferNoSchedule
+          NoExecute
+        Tolerations
+          Pod exceptions
+          Matching rules
+        Use Cases
+          Master isolation
+          Dedicated nodes
+          Special hardware
+    
+    ⚙️ Cluster Operations
+      🔄 Upgrades
+        Pre-upgrade
+          Backup ETCD
+          Review release notes
+          Test in staging
+        Process
+          Drain nodes
+          Cordon nodes
+          Control plane first
+          Data plane second
+        Post-upgrade
+          Validation
+          Monitoring
+          Rollback plan
+      
+      🔍 Monitoring
+        Metrics
+          Prometheus
+          Grafana
+        Logs
+          EFK/ELK Stack
+          Loki
+        Alerts
+          Critical thresholds
+          On-call rotation
+    
+    💾 Storage & StatefulSets
+      Persistent Storage
+        PVC Lifecycle
+          Claim creation
+          Volume binding
+          Retention policy
+        Storage Classes
+          Cloud providers
+          Dynamic provisioning
+          ReclaimPolicy
+        CSI Drivers
+          NetApp
+          Portworx
+          AWS EBS/EFS
+      
+      📦 StatefulSets
+        Characteristics
+          Stable network IDs
+          Ordered deployment
+          Sequential startup
+        Challenges
+          Cloud migrations
+          Storage migration
+          Volume snapshots
+        Best Practices
+          Headless services
+          Pod disruption budgets
+          Volume templates
 ```
 
 ## Common Production Challenges & Strategies
