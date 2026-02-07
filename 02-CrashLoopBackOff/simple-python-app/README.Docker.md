@@ -1,22 +1,31 @@
-### Building and running your application
+# Simple Python App for CrashLoopBackOff Demo
 
-When you're ready, start your application by running:
-`docker compose up --build`.
+This directory contains a simple Python application designed to demonstrate **CrashLoopBackOff** scenarios. It is not a production application.
 
-Your application will be available at http://localhost:8000.
+## Purpose
 
-### Deploying your application to the cloud
+The app helps reproduce:
+-   **Liveness Probe Failures**: `app.py` has a `/health` endpoint that can be configured to fail.
+-   **Container Crashing**: If passed specific environment variables or args, the app can exit immediately.
 
-First, build your image, e.g.: `docker build -t myapp .`.
-If your cloud uses a different CPU architecture than your development
-machine (e.g., you are on a Mac M1 and your cloud provider is amd64),
-you'll want to build the image for that platform, e.g.:
-`docker build --platform=linux/amd64 -t myapp .`.
+## Usage
 
-Then, push it to your registry, e.g. `docker push myregistry.com/myapp`.
+### 1. Build the Image
+```bash
+docker build -t my-crash-app .
+# OR for multi-arch
+docker build --platform=linux/amd64 -t my-crash-app .
+```
 
-Consult Docker's [getting started](https://docs.docker.com/go/get-started-sharing/)
-docs for more detail on building and pushing.
+### 2. Run locally (Optional)
+```bash
+docker run -p 8000:8000 my-crash-app
+```
+Access at `http://localhost:8000`.
 
-### References
-* [Docker's Python guide](https://docs.docker.com/language/python/)
+### 3. Use in Kubernetes
+Refer to the YAML files in the parent directory (`../02-CrashLoopBackOff`) to see how this image is used to simulate errors.
+
+## Files
+-   **app.py**: Simple Flask server.
+-   **Dockerfile**: Instructions to containerize the app.

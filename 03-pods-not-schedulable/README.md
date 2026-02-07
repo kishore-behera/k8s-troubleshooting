@@ -1,75 +1,61 @@
-In Kubernetes, the scheduler is responsible for assigning pods to nodes in the cluster based on various criteria. Sometimes, you might encounter situations where pods are not being scheduled as expected. This can happen due to factors such as node constraints, pod requirements, or cluster configurations.
+# Pods Not Schedulable
 
-1. Node Selector
+In Kubernetes, the scheduler assigns pods to nodes. If a pod stays in `Pending` state, it means the scheduler cannot find a suitable node.
 
-Node Selector is a simple way to constrain pods to nodes with specific labels. It allows you to specify a set of key-value pairs that must match the node's labels for a pod to be scheduled on that node.
-Usage: Include a nodeSelector field in the pod's YAML definition to specify the required labels.
+## Common Causes
 
-```
+-   **Resource Constraints**: No node has enough CPU/Memory.
+-   **Taints**: Nodes have taints that the pod does not tolerate.
+-   **Affinity/Selectors**: Strict node requirements (e.g., specific hardware).
+
+## Diagnosis
+
+1.  **Describe the Pod**:
+    This is the most effective way to find the cause. The scheduler will post an event explaining why the pod cannot be scheduled.
+    ```bash
+    kubectl describe pod <pod-name>
+    ```
+    **Example Output:**
+    > 0/3 nodes are available: 1 node(s) had taint {node-role.kubernetes.io/master: }, that the pod didn't tolerate, 2 Insufficient cpu.
+
+## Scheduling Concepts & Examples
+
+### 1. Node Selector
+Constrain pods to nodes with specific labels.
+```yaml
 spec:
-    containers:
-    - name: my-app
-    image: my-image
-    nodeSelector:
+  nodeSelector:
     disktype: ssd
 ```
 
-2. Node Affinity
-
-Node Affinity is a more expressive way to specify rules about the placement of pods relative to nodes' labels. It allows you to specify rules that apply only if certain conditions are met.
-Usage: Define nodeAffinity rules in the pod's YAML definition, specifying required and preferred node selectors.
-
-```
+### 2. Node Affinity
+More expressive rules (Required vs Preferred).
+```yaml
 spec:
-    containers:
-    - name: my-app
-    image: my-image
-    affinity:
+  affinity:
     nodeAffinity:
-        requiredDuringSchedulingIgnoredDuringExecution:
+      requiredDuringSchedulingIgnoredDuringExecution:
         nodeSelectorTerms:
         - matchExpressions:
-            - key: disktype
+          - key: disktype
             operator: In
             values:
             - ssd
 ```
 
-3. Taints
-
-Taints are applied to nodes to repel certain pods. They allow nodes to refuse pods unless the pods have a matching toleration.
-Usage: Use kubectl taint command to apply taints to nodes. Include tolerations field in the pod's YAML definition to tolerate specific taints.
-
-```
+### 3. Taints
+Applied to **nodes** to repel pods.
+```bash
 kubectl taint nodes node1 disktype=ssd:NoSchedule
 ```
 
-```
+### 4. Tolerations
+Applied to **pods** to allow them to schedule on tainted nodes.
+```yaml
 spec:
-    containers:
-    - name: my-app
-    image: my-image
-    tolerations:
-    - key: disktype
-      operator: Equal
-      value: ssd
-      effect: NoSchedule
-```
-
-4. Tolerations
-
-Tolerations are applied to pods and allow them to schedule onto nodes with matching taints. They override the effect of taints.
-
-Usage: Include tolerations field in the pod's YAML definition to specify which taints the pod tolerates.
-
-```
-spec:
-  containers:
-  - name: my-app
-    image: my-image
   tolerations:
-  - key: disktype
-    operator: Equal
-    value: ssd
-    effect: NoSchedule
+  - key: "disktype"
+    operator: "Equal"
+    value: "ssd"
+    effect: "NoSchedule"
 ```
